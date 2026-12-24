@@ -177,3 +177,5 @@ main{max-width:var(--max);margin:0 auto;padding:0 18px 40px}
 @media(min-width:640px){.svc-grid{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:900px){.svc-grid{grid-template-columns:repeat(3,1fr)}}
 .foot-bar a{color:#F0E7CE;text-decoration:underline}
+.form label.chk{display:flex;align-items:flex-start;gap:8px;font-weight:400;font-size:14.5px;color:#3A443C;line-height:1.6}
+.form label.chk input{width:18px;height:18px;margin-top:3px;flex:0 0 auto}
