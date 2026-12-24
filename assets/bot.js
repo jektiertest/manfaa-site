@@ -13,14 +13,24 @@ window.MANFAA = {"cats": [{"name": "خردة ومعادن", "slug": "scrap", "ty
     c.rejected.forEach(function (r) { INDEX.push({ name: r, ex: '', cat: c.name, ok: false, n: norm(r) }); });
   });
   function search(q) {
-    var n = norm(q);
-    if (n.length < 2) return [];
-    var exact = [], part = [];
+    var words = norm(q).split(' ').filter(function (w) { return w.length >= 3; });
+    if (!words.length) return [];
+    var scored = [];
     INDEX.forEach(function (it) {
-      if (it.n === n) exact.push(it);
-      else if (it.n.indexOf(n) > -1 || n.indexOf(it.n) > -1) part.push(it);
+      var best = 0;
+      words.forEach(function (w) {
+        if (it.n === w) best = Math.max(best, 100);
+        else if (it.n.indexOf(w) > -1 || w.indexOf(it.n) > -1) best = Math.max(best, 80);
+        else {
+          var p = 0;
+          while (p < Math.min(it.n.length, w.length) && it.n.charAt(p) === w.charAt(p)) p++;
+          if (p >= 4) best = Math.max(best, 60);
+        }
+      });
+      if (best) scored.push({ it: it, s: best });
     });
-    return exact.concat(part);
+    scored.sort(function (a, b) { return b.s - a.s; });
+    return scored.map(function (x) { return x.it; });
   }
 
   /* ---------- check page ---------- */
