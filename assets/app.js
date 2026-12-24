@@ -31,6 +31,6 @@
       'الحاجة: ' + (d.get('what') || ''),
       'المنطقة: ' + (d.get('area') || '')
     ];
-    window.location.href = 'https://wa.me/201003546212?text=' + encodeURIComponent(lines.join('\n'));
+    window.location.href = 'https://wa.me/201042906701?text=' + encodeURIComponent(lines.join('\n'));
   });
 })();
