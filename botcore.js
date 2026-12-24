@@ -1,0 +1,142 @@
+(function () {
+  var D = window.MANFAA || { cats: [], phone: '', wa: '', addr: '', person: '' };
+  var norm = function (s) {
+    return (s || '').toString()
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/[ؤئ]/g, 'ء').replace(/\s+/g, ' ').trim();
+  };
+  var INDEX = [];
+  D.cats.forEach(function (c) {
+    c.types.forEach(function (t) { INDEX.push({ name: t[0], ex: t[1], cat: c.name, ok: true, n: norm(t[0]) }); });
+    c.rejected.forEach(function (r) { INDEX.push({ name: r, ex: '', cat: c.name, ok: false, n: norm(r) }); });
+  });
+  function search(q) {
+    var n = norm(q);
+    if (n.length < 2) return [];
+    var exact = [], part = [];
+    INDEX.forEach(function (it) {
+      if (it.n === n) exact.push(it);
+      else if (it.n.indexOf(n) > -1 || n.indexOf(it.n) > -1) part.push(it);
+    });
+    return exact.concat(part);
+  }
+
+  /* ---------- check page ---------- */
+  var q = document.getElementById('q'), res = document.getElementById('res'), chips = document.getElementById('chips');
+  if (q && res) {
+    var samples = ['ثلاجة', 'نحاس', 'بطارية', 'كرتون', 'موبايل', 'بلاستيك', 'حديد'];
+    samples.forEach(function (s) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.textContent = s;
+      b.onclick = function () { q.value = s; render(); };
+      chips.appendChild(b);
+    });
+    function render() {
+      var v = q.value.trim();
+      if (v.length < 2) { res.innerHTML = '<p class="note">اكتب حرفين على الأقل.</p>'; return; }
+      var hits = search(v).slice(0, 6);
+      if (!hits.length) {
+        res.innerHTML = '<p class="note">مش لاقيين «' + v + '» في القايمة. ابعته على واتساب بالسؤال، وهنقولك بنشتريه ولا لأ.</p>';
+        return;
+      }
+      res.innerHTML = hits.map(function (h) {
+        return '<div class="hit ' + (h.ok ? 'yes' : 'no') + '">' +
+          '<b>' + h.name + '</b>' +
+          '<span>' + (h.ok ? 'بنشتريها — ' + h.cat : 'مش بنشتريها') + (h.ex ? ' · ' + h.ex : '') + '</span>' +
+          '</div>';
+      }).join('') + '<a class="btn small" href="https://wa.me/' + D.wa + '?text=' + encodeURIComponent('منفعة — عندي ' + v) + '">اسأل على واتساب</a>';
+    }
+    q.addEventListener('input', render);
+    render();
+  }
+
+  /* ---------- draggable bot ---------- */
+  var fab = document.createElement('button');
+  fab.className = 'bot-fab'; fab.type = 'button';
+  fab.setAttribute('aria-label', 'مساعد منفعة');
+  fab.innerHTML = '<span>مساعد منفعة</span>';
+  var panel = document.createElement('div');
+  panel.className = 'bot-panel';
+  panel.innerHTML = '<div class="bot-head">مساعد منفعة<button class="bot-x" aria-label="اقفل">×</button></div>' +
+    '<div class="bot-msgs"></div>' +
+    '<div class="bot-chips">' +
+    '<button data-t="إيه اللي بنشتريه">الأنواع</button>' +
+    '<button data-t="إيه الممنوع">الممنوع</button>' +
+    '<button data-t="بكام السعر">السعر</button>' +
+    '<button data-t="العنوان فين">العنوان</button>' +
+    '</div>' +
+    '<form class="bot-form"><input placeholder="اكتب سؤالك" aria-label="سؤالك"><button type="submit">↑</button></form>';
+  document.body.appendChild(fab);
+  document.body.appendChild(panel);
+  var msgs = panel.querySelector('.bot-msgs');
+
+  function bubble(text, who) {
+    var d = document.createElement('div');
+    d.className = 'bot-msg ' + who;
+    d.textContent = text;
+    msgs.appendChild(d);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+  function answer(txt) {
+    var t = norm(txt);
+    if (/^(اهلا|اهلين|السلام|هاي|hi|hello)/.test(t)) return 'أهلاً بيك في منفعة. اكتب اسم الحاجة اللي عندك، أو اختار من الأزرار.';
+    if (/سعر|بكام|كام|تمن/.test(t)) return 'مفيش سعر ثابت على الموقع — السعر بنقوله بعد ما نشوف الحاجة. ابعت صورة ونوع الكمية على واتساب ' + D.phone + ' وهنرد في نفس اليوم.';
+    if (/عنوان|فين|مكان|موقعكم/.test(t)) return 'العنوان: ' + D.addr + '. ولو الحاجة كبيرة إحنا بنيجي نشوفها، مفيش تكلفة نقل عليك.';
+    if (/رقم|واتساب|تواصل|اتصل|كلم|مين/.test(t)) return 'التواصل على ' + D.person + ' — ' + D.phone + ' (نفس الرقم عليه واتساب)، والطلبات ٢٤ ساعة.';
+    if (/ممنوع|مش بتشت|مبتشت|رفض/.test(t)) {
+      var all = [];
+      D.cats.forEach(function (c) { all = all.concat(c.rejected); });
+      return 'مش بنشتري: ' + all.join('، ') + '.';
+    }
+    if (/انواع|بتشتري ايه|بنشتري ايه|قايمة/.test(t)) {
+      return D.cats.map(function (c) { return c.name + ': ' + c.types.map(function (x) { return x[0]; }).join('، '); }).join(' | ');
+    }
+    var hits = search(txt);
+    if (hits.length) {
+      var h = hits[0];
+      if (!h.ok) return '«' + h.name + '» مش بنشتريها. لو عندك حاجة تانية ابعتها على واتساب وهنقولك.';
+      return 'بنشتري ' + h.name + ' (' + h.cat + ') — ' + h.ex + '. ابعتها على واتساب ' + D.phone + ' بالسعر والكمية.';
+    }
+    return 'مش متأكد من الإجابة. كلّم ' + D.person + ' على ' + D.phone + ' أو ابعت صورة على واتساب، وهنقولك على طول.';
+  }
+  function ask(txt) {
+    if (!txt.trim()) return;
+    bubble(txt, 'me');
+    setTimeout(function () { bubble(answer(txt), 'bot'); }, 220);
+  }
+  panel.querySelector('.bot-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var inp = this.querySelector('input');
+    ask(inp.value); inp.value = '';
+  });
+  panel.querySelectorAll('.bot-chips button').forEach(function (b) {
+    b.addEventListener('click', function () { ask(b.dataset.t); });
+  });
+  panel.querySelector('.bot-x').addEventListener('click', function () { panel.classList.remove('open'); });
+  fab.addEventListener('click', function () {
+    if (!msgs.childNodes.length) { bubble('أهلاً، أنا مساعد منفعة. اسألني عن أي حاجة: بنشتريها ولا لأ، السعر، العنوان، أو الممنوع.', 'bot'); }
+    panel.classList.toggle('open');
+  });
+
+  /* drag */
+  var drag = null;
+  fab.addEventListener('pointerdown', function (e) {
+    drag = { x: e.clientX, y: e.clientY, moved: false };
+    fab.setPointerCapture(e.pointerId);
+  });
+  fab.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true;
+    if (!drag.moved) return;
+    var r = fab.getBoundingClientRect();
+    var nx = Math.min(Math.max(8, r.left + dx), window.innerWidth - r.width - 8);
+    var ny = Math.min(Math.max(8, r.top + dy), window.innerHeight - r.height - 8);
+    fab.style.left = nx + 'px'; fab.style.top = ny + 'px';
+    fab.style.right = 'auto'; fab.style.bottom = 'auto';
+    drag.x = e.clientX; drag.y = e.clientY;
+  });
+  fab.addEventListener('pointerup', function () { drag = null; });
+  fab.addEventListener('click', function (e) { if (drag && drag.moved) e.stopPropagation(); });
+})();

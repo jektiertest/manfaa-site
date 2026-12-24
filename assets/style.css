@@ -137,3 +137,35 @@ main{max-width:var(--max);margin:0 auto;padding:0 18px 40px}
 .cc-btns{display:flex;gap:8px;margin-top:10px}
 .cc-btns .btn.small{margin-top:0}
 .foot-col .wa-sm{font-size:14px;color:#C9DBC6}
+/* check page */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.chip{font:inherit;font-size:14px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--green);cursor:pointer}
+.res{display:grid;gap:8px}
+.hit{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;display:grid;gap:2px}
+.hit b{font-size:15.5px}
+.hit span{font-size:13.5px;color:var(--muted)}
+.hit.yes{border-inline-start:4px solid var(--green)}
+.hit.no{border-inline-start:4px solid #B4483C}
+/* bot */
+.bot-fab{
+  position:fixed;left:16px;bottom:16px;z-index:20;background:var(--green);color:#fff;border:0;
+  padding:12px 16px;border-radius:999px;font:600 14px 'Noto Kufi Arabic',sans-serif;cursor:grab;
+  box-shadow:0 8px 22px rgba(0,0,0,.22);touch-action:none;
+}
+.bot-panel{
+  position:fixed;left:12px;bottom:72px;z-index:21;width:min(330px,calc(100vw - 24px));
+  background:var(--card);border:1px solid var(--line);border-radius:18px;display:none;
+  box-shadow:0 18px 40px rgba(0,0,0,.2);overflow:hidden;
+}
+.bot-panel.open{display:block}
+.bot-head{display:flex;align-items:center;justify-content:space-between;background:var(--green);color:#fff;padding:10px 14px;font:600 15px 'Noto Kufi Arabic',sans-serif}
+.bot-x{background:none;border:0;color:#fff;font-size:20px;line-height:1;cursor:pointer}
+.bot-msgs{max-height:46vh;overflow:auto;padding:12px;display:grid;gap:8px}
+.bot-msg{font-size:14.5px;line-height:1.65;padding:9px 11px;border-radius:12px;max-width:92%}
+.bot-msg.bot{background:#EDF2EA;color:#22302A;justify-self:start}
+.bot-msg.me{background:var(--green);color:#fff;justify-self:end}
+.bot-chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px}
+.bot-chips button{font:inherit;font-size:12.5px;padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--green);cursor:pointer}
+.bot-form{display:flex;gap:6px;border-top:1px solid var(--line);padding:8px}
+.bot-form input{flex:1;font:inherit;font-size:14px;padding:9px 11px;border:1px solid var(--line);border-radius:10px}
+.bot-form button{background:var(--green);color:#fff;border:0;border-radius:10px;width:38px;font-size:16px;cursor:pointer}
