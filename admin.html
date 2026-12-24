@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة منفعة</title>
+<meta name="description" content="لوحة إدارة منفعة: طابور الموافقات، تأكيد بمكالمة، وإعدادات المالك.">
+<meta name="theme-color" content="#0E4A26">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=5">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><span class="mark">م</span><span>منفعة</span></a>
+  <nav class="nav"><a href="index.html">الرئيسية</a><a href="categories.html">الخردة</a><a href="services.html">الخدمات</a><a href="market.html">السوق</a><a href="check.html">افحص حاجتك</a><a href="how-we-buy.html">إزاي بنشتري</a><a href="contact.html">تواصل</a></nav>
+</header>
+<main>
+<section class="sec tight"><h1>لوحة منفعة</h1><p class="sub">طابور الموافقات والإعدادات. النسخة دي بتخزّن على الجهاز نفسه لحد ما الـ Worker يشتغل، فالتجربة والمراجعة شغالة من غير سيرفر.</p></section>
+<section class="sec">
+<div id="gate" class="form">
+  <label>كلمة سر اللوحة<input id="pw" type="password" placeholder="كلمة السر"></label>
+  <button class="btn" id="enter" type="button">دخول</button>
+  <p class="note">كلمة السر الافتراضية: manfaa — تتغير من داخل اللوحة.</p>
+</div>
+<div id="panel" style="display:none">
+  <div class="form">
+    <h2 style="margin:0">طابور الموافقات</h2>
+    <div id="leads" class="res"></div>
+  </div>
+  <div class="form" style="margin-top:12px">
+    <h2 style="margin:0">إعدادات المالك</h2>
+    <label>سعر الليد (جنيه)<input id="lp" type="number" inputmode="numeric"></label>
+    <label>الاشتراك الشهري (جنيه)<input id="sub" type="number" inputmode="numeric"></label>
+    <label>عمولة السوق (%)<input id="com" type="number" inputmode="numeric"></label>
+    <button class="btn" id="save" type="button">حفظ الإعدادات</button>
+    <p class="note" id="saved"></p>
+  </div>
+</div>
+</section>
+<script>
+(function(){
+  var K='manfaa_leads', S='manfaa_settings', P='manfaa_pass';
+  var get=function(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+  var set=function(k,v){localStorage.setItem(k,JSON.stringify(v))};
+  var pw=localStorage.getItem(P)||'manfaa';
+  document.getElementById('enter').onclick=function(){
+    if(document.getElementById('pw').value!==pw){alert('كلمة السر غلط');return}
+    document.getElementById('gate').style.display='none';
+    document.getElementById('panel').style.display='block';
+    render();
+  };
+  function render(){
+    var leads=get(K,[]), box=document.getElementById('leads');
+    box.innerHTML='';
+    if(!leads.length){box.innerHTML='<p class="note">مفيش طلبات لسه. أي طلب من فورم «بِع حاجتك» على نفس الجهاز هيظهر هنا.</p>'}
+    leads.forEach(function(l){
+      var d=document.createElement('div');
+      d.className='hit '+(l.status==='verified'?'yes':'no');
+      d.innerHTML='<b>'+l.name+' — '+l.phone+'</b><span>'+(l.cat||'')+' · '+(l.what||'')+' · '+(l.area||'')+'</span>'+
+        '<span>كود التأكيد: <b>'+l.code+'</b> · '+new Date(l.at).toLocaleString('ar-EG')+' · '+l.status+'</span>';
+      var row=document.createElement('div'); row.className='cc-btns';
+      var ok=document.createElement('button'); ok.className='btn small'; ok.textContent='تم التأكيد بمكالمة';
+      ok.onclick=function(){ l.status='verified'; set(K,leads); render(); };
+      var no=document.createElement('button'); no.className='btn small ghost'; no.textContent='رفض';
+      no.onclick=function(){ l.status='rejected'; set(K,leads); render(); };
+      row.appendChild(ok); row.appendChild(no); d.appendChild(row); box.appendChild(d);
+    });
+    var st=get(S,{leadPrice:50,subscription:300,commission:5});
+    document.getElementById('lp').value=st.leadPrice;
+    document.getElementById('sub').value=st.subscription;
+    document.getElementById('com').value=st.commission;
+  }
+  document.getElementById('save').onclick=function(){
+    set(S,{leadPrice:+document.getElementById('lp').value,subscription:+document.getElementById('sub').value,commission:+document.getElementById('com').value});
+    document.getElementById('saved').textContent='اتحفظ على الجهاز.';
+  };
+})();
+</script>
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <div class="foot-brand">منفعة — خردتك ثروتك</div>
+      <p>بنشتري الخردة والأجهزة المستعملة من البيت والمحل والورشة والفندق في القصير ومرسى علم، وبنوصّلها للتاجر.</p>
+    </div>
+    <div class="foot-col"><a href="tel:+201042906701">الأستاذ محمد دنقل — <span dir="ltr">+20 104 290 6701</span></a><a class="wa-sm" href="https://wa.me/201042906701" rel="noopener">واتساب الأستاذ محمد دنقل</a>
+      <span>المنطقة الصناعية، القصير، البحر الأحمر</span>
+      <span>الطلبات ٢٤ ساعة</span>
+    </div>
+  </div>
+  <div class="foot-bar">© ٢٠٢٦ منفعة — كل الحقوق محفوظة · <a href="terms.html">الشروط والمسؤولية</a> · <a href="admin.html">لوحة الإدارة</a><br>منفعة بتنسّق الشراء والتوصيل والخدمات؛ الحاجة مسؤولية صاحبها لحد الاستلام، والشغل باتفاق مباشر بين العميل ومقدم الخدمة.</div>
+</footer>
+<a class="fab" href="https://wa.me/201042906701" aria-label="كلّمنا على واتساب">واتساب</a>
+<script src="assets/app.js?v=5"></script>
+<script src="assets/bot.js?v=5"></script>
+</body>
+</html>
