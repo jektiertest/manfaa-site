@@ -134,3 +134,6 @@ main{max-width:var(--max);margin:0 auto;padding:0 18px 40px}
   .grid{grid-template-columns:repeat(5,1fr)}
   .steps{grid-template-columns:repeat(4,1fr)}
 }
+.cc-btns{display:flex;gap:8px;margin-top:10px}
+.cc-btns .btn.small{margin-top:0}
+.foot-col .wa-sm{font-size:14px;color:#C9DBC6}
